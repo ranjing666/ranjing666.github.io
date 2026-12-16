@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ltc</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; background:#05060f; font-family:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  #stars { position:fixed; inset:0; }
+  .aurora { position:fixed; inset:-40%; background:
+      radial-gradient(ellipse 45% 35% at 25% 30%, rgba(255,190,0,.18), transparent 60%),
+      radial-gradient(ellipse 40% 32% at 78% 22%, rgba(255,60,60,.22), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 60% 85%, rgba(160,60,255,.18), transparent 60%),
+      radial-gradient(ellipse 35% 30% at 15% 82%, rgba(0,200,255,.18), transparent 60%);
+    filter:blur(30px); animation:drift 16s ease-in-out infinite alternate; }
+  @keyframes drift { from{transform:translate(-2%,-1%) rotate(0deg) scale(1);} to{transform:translate(2%,2%) rotate(4deg) scale(1.08);} }
+  .wrap { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
+  .ring { position:absolute; width:min(78vmin,560px); height:min(78vmin,560px); border-radius:50%;
+    background:conic-gradient(from 0deg, transparent 0 68%, rgba(255,200,0,.95) 82%, rgba(255,60,60,.95) 92%, transparent 100%);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation:spin 7s linear infinite; filter:drop-shadow(0 0 14px rgba(255,180,0,.55)); }
+  .ring.r2 { width:min(88vmin,640px); height:min(88vmin,640px); animation-duration:13s; animation-direction:reverse; opacity:.55;
+    background:conic-gradient(from 180deg, transparent 0 72%, rgba(0,200,255,.9) 86%, rgba(160,80,255,.9) 95%, transparent 100%); }
+  @keyframes spin { to{transform:rotate(360deg);} }
+  h1 { font-size:clamp(96px,26vmin,220px); font-weight:900; letter-spacing:.02em; line-height:1;
+    background:linear-gradient(92deg,#ffd700,#ff8a00 30%,#ff2e4d 58%,#a855f7 82%,#ffd700);
+    background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:flow 6s linear infinite, floaty 5s ease-in-out infinite;
+    filter:drop-shadow(0 0 26px rgba(255,170,0,.45)) drop-shadow(0 6px 44px rgba(255,46,77,.35)); user-select:none; }
+  @keyframes flow { to{background-position:220% 0;} }
+  @keyframes floaty { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-12px);} }
+  .sub { margin-top:18px; font-size:clamp(15px,3.4vmin,22px); letter-spacing:.55em; text-indent:.55em; color:#ffe9c9; text-shadow:0 0 14px rgba(255,180,0,.8); }
+  .type { margin-top:26px; min-height:1.6em; font-size:clamp(14px,3vmin,19px); color:#ffd9a0; letter-spacing:.12em; }
+  .type::after { content:"▌"; margin-left:2px; color:#ffd700; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50%{opacity:0;} }
+  .card { margin-top:38px; padding:14px 30px; border-radius:999px; color:#fff3df; font-size:14px; letter-spacing:.18em;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(12px);
+    box-shadow:0 0 0 1px rgba(255,200,0,.08), 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); }
+  .card b { color:#ffd700; font-weight:700; }
+  footer { position:fixed; left:0; right:0; bottom:22px; z-index:2; text-align:center; color:rgba(255,230,200,.55); font-size:12px; letter-spacing:.3em; }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="aurora"></div>
+<div class="wrap" id="wrap">
+  <div class="ring r2"></div>
+  <div class="ring"></div>
+  <h1>ltc</h1>
+  <div class="sub">马到成功</div>
+  <div class="type" id="type"></div>
+  <div class="card"><b>ltc.loc.cc</b> · 个人主页 · 建设中</div>
+</div>
+<footer>POWERED BY GITHUB PAGES</footer>
+<script>
+  const cv = document.getElementById('stars'), ctx = cv.getContext('2d');
+  let W,H,stars=[],meteors=[];
+  function resize(){ W=cv.width=innerWidth; H=cv.height=innerHeight;
+    stars=Array.from({length:Math.min(260,W*H/7000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,s:Math.random()*.25+.04,p:Math.random()*Math.PI*2})); }
+  addEventListener('resize',resize); resize();
+  function tick(t){
+    ctx.clearRect(0,0,W,H);
+    for(const s of stars){ const a=.35+.65*Math.abs(Math.sin(t/900+s.p));
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); ctx.fillStyle=`rgba(255,240,210,${a})`; ctx.fill();
+      s.y+=s.s; if(s.y>H+2){s.y=-2;s.x=Math.random()*W;} }
+    if(Math.random()<.006 && meteors.length<3)
+      meteors.push({x:Math.random()*W*.8+W*.15,y:Math.random()*H*.3,vx:-(6+Math.random()*5),vy:4+Math.random()*3,life:1});
+    meteors=meteors.filter(m=>m.life>0);
+    for(const m of meteors){ const g=ctx.createLinearGradient(m.x,m.y,m.x-m.vx*14,m.y-m.vy*14);
+      g.addColorStop(0,`rgba(255,255,255,${.9*m.life})`); g.addColorStop(1,'rgba(255,200,0,0)');
+      ctx.strokeStyle=g; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(m.x,m.y);
+      ctx.lineTo(m.x-m.vx*14,m.y-m.vy*14); ctx.stroke();
+      m.x+=m.vx; m.y+=m.vy; m.life-=.012; }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  const lines=['马到成功，一往无前','学 Python，学英语，一步一步来','把想法做成东西','ltc · 正在建设中'];
+  const el=document.getElementById('type'); let li=0,ci=0,del=false;
+  (function type(){ const s=lines[li];
+    el.textContent=s.slice(0,ci);
+    if(!del){ if(ci<s.length){ci++; setTimeout(type,95);} else {del=true; setTimeout(type,1900);} }
+    else { if(ci>0){ci--; setTimeout(type,38);} else {del=false; li=(li+1)%lines.length; setTimeout(type,420);} }
+  })();
+  const wrap=document.getElementById('wrap');
+  addEventListener('pointermove',e=>{ const x=(e.clientX/innerWidth-.5)*16, y=(e.clientY/innerHeight-.5)*12;
+    wrap.style.transform=`translate(${-x}px,${-y}px)`; });
+</script>
+</body>
+</html>
